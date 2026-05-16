@@ -105,10 +105,10 @@ sudo tee -a /etc/environment << 'EOF'
 
 # AI data paths
 HF_HOME="/mnt/ai/huggingface"
-TORCH_HOME="/mnt/ai/models/torchhub"
-VLLM_CACHE_ROOT="/mnt/ai/models/vllm_cache"
+TORCH_HOME="/mnt/ai/models/cache/torchhub"
 
 # Tool caches on scratch disk (avoids GB of cache in home directories)
+VLLM_CACHE_ROOT="/mnt/scratch/vllm-cache"
 PIP_CACHE_DIR="/mnt/scratch/pip-cache"
 TRITON_CACHE_DIR="/mnt/scratch/triton-cache"
 EOF

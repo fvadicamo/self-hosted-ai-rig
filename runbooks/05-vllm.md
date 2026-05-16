@@ -34,7 +34,7 @@ Precondition: `HF_TOKEN` is set in your shell environment (required only for gat
 docker run --network=host \
   --device nvidia.com/gpu=all \
   -v /mnt/ai/huggingface:/root/.cache/huggingface \
-  -v /mnt/ai/models/vllm_cache:/root/.cache/vllm \
+  -v /mnt/scratch/vllm-cache:/root/.cache/vllm \
   --env HF_TOKEN \
   --ipc=host \
   vllm/vllm-openai:<VLLM_TAG> \
@@ -53,7 +53,7 @@ docker run --network=host \
   --device nvidia.com/gpu=all \
   -v /mnt/ai/models:/models \
   -v /mnt/ai/huggingface:/root/.cache/huggingface \
-  -v /mnt/ai/models/vllm_cache:/root/.cache/vllm \
+  -v /mnt/scratch/vllm-cache:/root/.cache/vllm \
   --ipc=host \
   vllm/vllm-openai:<VLLM_TAG> \
   --host 0.0.0.0 --port 8000 \
@@ -74,7 +74,7 @@ Expected: JSON with the model listed under `data[0].id`.
 | `--network=host` | Container shares host network stack. UFW rules apply normally. Docker bridge mode (`-p 8000:8000`) bypasses UFW via iptables, which is undesirable. |
 | `--ipc=host` | PyTorch requires shared memory for tensor operations between processes. Alternative: `--shm-size=64g`. |
 | `--device nvidia.com/gpu=all` | CDI syntax for GPU access. Works with both rootful and rootless Docker. Avoid `--gpus all` (rootful only). |
-| `-v .../vllm_cache:/root/.cache/vllm` | Persists compiled vLLM ops (PagedAttention CUDA kernels, custom ops) across restarts. Without this, every restart recompiles from scratch (several minutes of cold start). |
+| `-v /mnt/scratch/vllm-cache:/root/.cache/vllm` | Persists compiled vLLM ops (the `torch.compile` graph) across restarts. Without this, every restart recompiles from scratch (several minutes of cold start). Lives on the scratch disk: it is build cache, not model data. |
 
 ---
 
@@ -195,7 +195,7 @@ ExecStart=/usr/bin/docker run --name vllm \
   --device nvidia.com/gpu=all \
   -v /mnt/ai/models:/models \
   -v /mnt/ai/huggingface:/root/.cache/huggingface \
-  -v /mnt/ai/models/vllm_cache:/root/.cache/vllm \
+  -v /mnt/scratch/vllm-cache:/root/.cache/vllm \
   -v /mnt/scratch/triton-cache:/root/.triton \
   --env HF_TOKEN \
   --env VLLM_API_KEY \

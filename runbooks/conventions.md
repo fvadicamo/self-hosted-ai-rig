@@ -102,8 +102,8 @@ Define shared cache paths in `/etc/environment`, which is read by PAM for all in
 
 ```
 HF_HOME="/mnt/ai/huggingface"
-TORCH_HOME="/mnt/ai/models/torchhub"
-VLLM_CACHE_ROOT="/mnt/ai/models/vllm_cache"
+TORCH_HOME="/mnt/ai/models/cache/torchhub"
+VLLM_CACHE_ROOT="/mnt/scratch/vllm-cache"
 PIP_CACHE_DIR="/mnt/scratch/pip-cache"
 TRITON_CACHE_DIR="/mnt/scratch/triton-cache"
 ```
@@ -154,7 +154,7 @@ Large data (models, inputs, outputs) never goes inside the Docker image. Use bin
 | Host path | Container path | Access | Purpose |
 |-----------|---------------|--------|---------|
 | `/mnt/ai/<tool>/` | `/mnt/ai/<tool>/` | read-write | Tool base directory (config, state) |
-| `/mnt/ai/models/shared/` | `/mnt/ai/models/shared/` | `:ro` | Shared model weights, read-only |
+| `/mnt/ai/models/diffusion/` | `/mnt/ai/models/diffusion/` | `:ro` | Diffusion/SD model assets, read-only |
 | `/mnt/ai/inputs/<tool>/` | `/mnt/ai/inputs/<tool>/` | read-write | Source files to process |
 | `/mnt/ai/outputs/<tool>/` | `/mnt/ai/outputs/<tool>/` | read-write | Permanent output |
 | `/mnt/scratch/<tool>-temp/` | `/mnt/scratch/<tool>-temp/` | read-write | Temporary/cache data |
@@ -165,7 +165,7 @@ Example:
 ```bash
 docker run \
   -v /mnt/ai/comfyui:/mnt/ai/comfyui \
-  -v /mnt/ai/models/shared:/mnt/ai/models/shared:ro \
+  -v /mnt/ai/models/diffusion:/mnt/ai/models/diffusion:ro \
   -v /mnt/ai/outputs/comfyui:/mnt/ai/outputs/comfyui \
   -v /mnt/scratch/comfyui-temp:/mnt/scratch/comfyui-temp \
   ...

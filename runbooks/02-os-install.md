@@ -225,37 +225,38 @@ sudo chmod 3770 /mnt/scratch
 
 ### Model subdirectories
 
-Subdirectories under `models/` for AI tool caches and shared model files. Create with sudo since `models/` is restricted at 750.
+`models/` holds two kinds of content, kept separate:
+
+- **Curated artifacts**: models you download deliberately (`hf download --local-dir ...`). They live at the top level `models/<name>/`, or `models/gguf/` for GGUF-format models, or `models/diffusion/<type>/` for diffusion/SD assets.
+- **Tool-managed model caches**: directories a library populates itself with model weights, redirected from a home-default path via env var or symlink. They live under `models/cache/<tool>/`.
+
+Build/compilation caches (pip wheels, Triton kernels, vLLM's `torch.compile` graph) are not model data: they go on the scratch disk, not under `models/`. See the environment-variable setup.
 
 ```bash
-sudo mkdir -p /mnt/ai/models/torchhub
-sudo mkdir -p /mnt/ai/models/vllm_cache
+# Tool-managed model caches
+sudo mkdir -p /mnt/ai/models/cache/torchhub
+# GGUF-format models
 sudo mkdir -p /mnt/ai/models/gguf
-sudo mkdir -p /mnt/ai/models/shared/{checkpoints,loras,vae,controlnet,embeddings,upscalers}
 
-# Set ownership and SGID on all model subdirectories
-sudo chown -R <ADMIN_USER>:crew /mnt/ai/models/torchhub /mnt/ai/models/vllm_cache /mnt/ai/models/gguf /mnt/ai/models/shared
-sudo find /mnt/ai/models/torchhub /mnt/ai/models/vllm_cache /mnt/ai/models/gguf /mnt/ai/models/shared -type d -exec chmod 2770 {} +
+# Set ownership and SGID
+sudo chown -R <ADMIN_USER>:crew /mnt/ai/models/cache /mnt/ai/models/gguf
+sudo find /mnt/ai/models/cache /mnt/ai/models/gguf -type d -exec chmod 2770 {} +
 ```
 
 | Subdirectory | Purpose |
 |--------------|---------|
-| `torchhub/` | PyTorch Hub cache (`TORCH_HOME`) |
-| `vllm_cache/` | vLLM compiled ops cache |
-| `gguf/` | Shared GGUF models for Ollama, LM Studio, llama.cpp |
-| `shared/checkpoints/` | Full model checkpoints used by multiple tools |
-| `shared/loras/` | LoRA adapters |
-| `shared/vae/` | VAE models |
-| `shared/controlnet/` | ControlNet models |
-| `shared/embeddings/` | Text/image embedding models |
-| `shared/upscalers/` | Upscaler models |
+| `<name>/` | Curated model artifacts (LLM, STT, TTS, T2V, embedding) |
+| `gguf/` | GGUF-format models for Ollama, LM Studio, llama.cpp |
+| `cache/torchhub/` | PyTorch Hub cache (`TORCH_HOME`) |
+| `cache/<tool>/` | Per-tool model caches (metrics, enhancement, ...) |
+| `diffusion/<type>/` | Diffusion/SD assets (checkpoints, loras, vae, ...); create when installing ComfyUI |
 
 ### Verify
 
 ```bash
 ls -la /mnt/ai/
 ls -la /mnt/ai/models/
-ls -la /mnt/ai/models/shared/
+ls -la /mnt/ai/models/cache/
 ls -la /mnt/scratch/
 ```
 
