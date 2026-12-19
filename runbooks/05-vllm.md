@@ -88,7 +88,7 @@ These flags go after the image tag in the `docker run` command:
 --served-model-name <MODEL_NAME>          # clean alias without path slashes
 --enable-auto-tool-choice                 # enable OpenAI-compatible tool calling
 --tool-call-parser <PARSER>               # model-specific parser (see table below)
---reasoning-parser <PARSER>               # separates <think> tags into reasoning_content
+--reasoning-parser <PARSER>               # separates <think> tags into the `reasoning` field
 --quantization fp8                        # runtime FP8 quantization from BF16 weights
 ```
 
@@ -119,7 +119,9 @@ Enable OpenAI-compatible tool calling. Without these flags, vLLM returns 400 for
 
 ### `--reasoning-parser`
 
-Separates `<think>...</think>` content into the `reasoning_content` field of the API response, keeping only final output in `content`. Without this flag, reasoning tokens appear as raw text in the response. Only needed for reasoning models (Qwen3 with thinking, DeepSeek-R1).
+Separates `<think>...</think>` content into the `reasoning` field of the API response (`choices[0].message.reasoning`, and `delta.reasoning` when streaming), keeping only final output in `content`. Without this flag, reasoning tokens appear as raw text in the response. Only needed for reasoning models (Qwen3 with thinking, DeepSeek-R1).
+
+> Note: older vLLM releases called this field `reasoning_content` and kept it as a deprecated alias of `reasoning`. The alias was removed in v0.19.0 ([release notes](https://github.com/vllm-project/vllm/releases/tag/v0.19.0): "`reasoning_content` message field removed", [#37480](https://github.com/vllm-project/vllm/pull/37480)). A client that still reads `reasoning_content` gets nothing from v0.19.0 on, without an error: read `reasoning` instead ([reasoning outputs docs](https://docs.vllm.ai/en/latest/features/reasoning_outputs/)).
 
 ### `--quantization fp8`
 
